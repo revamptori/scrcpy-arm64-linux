@@ -1,0 +1,39 @@
+# Meson cross file to build scrcpy for arm64 (aarch64) Linux.
+#
+# Used automatically by the Makefile when cross-compiling. It may also be
+# passed directly:
+#
+#   meson setup build-arm64 --cross-file=cross_arm64.txt \
+#       -Dcompile_server=false -Dprebuilt_server=scrcpy-server
+#
+# It assumes a Debian/Ubuntu style cross toolchain and arm64 development
+# libraries available through pkg-config (see "Cross-compiling" in the
+# Makefile header and doc/build.md):
+#
+#   sudo dpkg --add-architecture arm64
+#   sudo apt update
+#   sudo apt install gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+#       pkg-config-aarch64-linux-gnu \
+#       libavformat-dev:arm64 libavcodec-dev:arm64 libavutil-dev:arm64 \
+#       libswresample-dev:arm64 libavdevice-dev:arm64 libsdl3-dev:arm64 \
+#       libusb-1.0-0-dev:arm64 libv4l-dev:arm64 libdrm-dev:arm64 libva-dev:arm64
+#
+# pkg-config files for the arm64 libraries live under /usr/lib/aarch64-linux-gnu,
+# so PKG_CONFIG_LIBDIR must point there (the Makefile sets it; if invoking
+# meson manually, export it yourself).
+
+[binaries]
+c = 'aarch64-linux-gnu-gcc'
+cpp = 'aarch64-linux-gnu-g++'
+ar = 'aarch64-linux-gnu-ar'
+strip = 'aarch64-linux-gnu-strip'
+pkg-config = 'pkg-config'
+
+[properties]
+sys_root = '/'
+
+[host_machine]
+system = 'linux'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'

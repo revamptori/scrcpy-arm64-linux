@@ -187,6 +187,47 @@ export PATH="$JAVA_HOME/bin:$PATH"
 See [pierlon/scrcpy-docker](https://github.com/pierlon/scrcpy-docker).
 
 
+### arm64 (aarch64) Linux
+
+The repository root contains a `Makefile` that wraps the Meson build to produce an
+arm64 Linux client. On an arm64 machine it builds natively; on any other machine
+it cross-compiles with an `aarch64-linux-gnu` toolchain.
+
+Cross-compile from Debian/Ubuntu (x86_64):
+
+```bash
+sudo dpkg --add-architecture arm64
+sudo apt update
+sudo apt install build-essential meson ninja-build pkg-config \
+    gcc-aarch64-linux-gnu g++-aarch64-linux-gnu pkg-config-aarch64-linux-gnu \
+    libavformat-dev:arm64 libavcodec-dev:arm64 libavutil-dev:arm64 \
+    libswresample-dev:arm64 libavdevice-dev:arm64 libsdl3-dev:arm64 \
+    libusb-1.0-0-dev:arm64 libv4l-dev:arm64 libdrm-dev:arm64 libva-dev:arm64
+
+# download and verify the prebuilt server, then build
+make server
+make
+```
+
+The resulting binary is `build-arm64-linux/app/scrcpy`.
+
+Useful targets and variables:
+
+```bash
+make help                  # list targets and variables
+make dist                  # portable bundle in dist/arm64-linux
+make install PREFIX=/usr   # install (the server goes to $PREFIX/share/scrcpy)
+make BUILD_TYPE=debug
+make STATIC=1 PORTABLE=1   # static binary looking for scrcpy-server beside it
+make COMPILE_SERVER=1      # build the server from source (needs JDK + Android SDK)
+make CROSS=0               # native build on an arm64 host
+```
+
+The Meson cross file used for cross-compilation is
+[`cross_arm64.txt`](../cross_arm64.txt). Override `CROSS_PREFIX`, `PKG_CONFIG` or
+`SYSROOT` if the arm64 toolchain or libraries are not in the default locations.
+
+
 ## Common steps
 
 **As a non-root user**, clone the project:
